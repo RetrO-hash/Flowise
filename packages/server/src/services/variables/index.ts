@@ -129,20 +129,16 @@ const importVariables = async (newVariables: Partial<Variable>[], queryRunner?: 
         if (newVariables.length == 0) return
 
         // step 2 - check whether ids are duplicate in database
-        let ids = '('
-        let count: number = 0
-        const lastCount = newVariables.length - 1
-        newVariables.forEach((newVariable) => {
-            ids += `'${newVariable.id}'`
-            if (lastCount != count) ids += ','
-            if (lastCount == count) ids += ')'
-            count += 1
-        })
+        const checkIds = newVariables.map((v) => v.id).filter((id): id is string => id !== undefined)
+        let foundIds: string[] = []
 
-        const selectResponse = await repository.createQueryBuilder('v').select('v.id').where(`v.id IN ${ids}`).getMany()
-        const foundIds = selectResponse.map((response) => {
-            return response.id
-        })
+        if (checkIds.length > 0) {
+            const selectResponse = await repository.createQueryBuilder('v')
+                .select('v.id')
+                .where('v.id IN (:...ids)', { ids: checkIds })
+                .getMany()
+            foundIds = selectResponse.map((response) => response.id)
+        }
 
         // step 3 - remove ids that are only duplicate
         let prepVariables: Partial<Variable>[] = newVariables.map((newVariable) => {
