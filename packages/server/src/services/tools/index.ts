@@ -117,20 +117,16 @@ const importTools = async (newTools: Partial<Tool>[], queryRunner?: QueryRunner)
         if (newTools.length == 0) return
 
         // step 2 - check whether ids are duplicate in database
-        let ids = '('
-        let count: number = 0
-        const lastCount = newTools.length - 1
-        newTools.forEach((newTools) => {
-            ids += `'${newTools.id}'`
-            if (lastCount != count) ids += ','
-            if (lastCount == count) ids += ')'
-            count += 1
-        })
+        const checkIds = newTools.map((t) => t.id).filter((id): id is string => id !== undefined)
+        let foundIds: string[] = []
 
-        const selectResponse = await repository.createQueryBuilder('t').select('t.id').where(`t.id IN ${ids}`).getMany()
-        const foundIds = selectResponse.map((response) => {
-            return response.id
-        })
+        if (checkIds.length > 0) {
+            const selectResponse = await repository.createQueryBuilder('t')
+                .select('t.id')
+                .where('t.id IN (:...ids)', { ids: checkIds })
+                .getMany()
+            foundIds = selectResponse.map((response) => response.id)
+        }
 
         // step 3 - remove ids that are only duplicate
         const prepTools: Partial<Tool>[] = newTools.map((newTool) => {
