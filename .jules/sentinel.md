@@ -1,0 +1,4 @@
+## 2024-05-13 - [Fix SQL Injection Vulnerability in Import APIs]
+**Vulnerability:** SQL Injection in `importVariables`, `importTools`, and `importAssistants` functions within the `packages/server` package.
+**Learning:** The APIs took a JSON array of entities and constructed an SQL `IN (...)` clause by directly concatenating user-provided `id` strings without escaping. This allowed malicious payloads to break out of the string context and execute arbitrary SQL when evaluating duplicates during an import.
+**Prevention:** To prevent SQL injection when using TypeORM's `createQueryBuilder` or `find` APIs with `IN` clauses, always use TypeORM's `In` operator (e.g., `{ where: { id: In(ids) } }`) or parameterized queries instead of unsafe string concatenation. Ensure that the array is safely filtered for `undefined` and empty values before executing the query.
