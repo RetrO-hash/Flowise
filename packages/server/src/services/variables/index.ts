@@ -4,7 +4,7 @@ import { Variable } from '../../database/entities/Variable'
 import { InternalFlowiseError } from '../../errors/internalFlowiseError'
 import { getErrorMessage } from '../../errors/utils'
 import { getAppVersion } from '../../utils'
-import { QueryRunner } from 'typeorm'
+import { QueryRunner, In } from 'typeorm'
 import { validate } from 'uuid'
 import { Platform } from '../../Interface'
 
@@ -129,17 +129,13 @@ const importVariables = async (newVariables: Partial<Variable>[], queryRunner?: 
         if (newVariables.length == 0) return
 
         // step 2 - check whether ids are duplicate in database
-        let ids = '('
-        let count: number = 0
-        const lastCount = newVariables.length - 1
-        newVariables.forEach((newVariable) => {
-            ids += `'${newVariable.id}'`
-            if (lastCount != count) ids += ','
-            if (lastCount == count) ids += ')'
-            count += 1
-        })
+        const ids = newVariables.map((v) => v.id).filter((id): id is string => id !== undefined)
 
-        const selectResponse = await repository.createQueryBuilder('v').select('v.id').where(`v.id IN ${ids}`).getMany()
+        let selectResponse: { id: string }[] = []
+        if (ids.length > 0) {
+            selectResponse = await repository.find({ select: ['id'], where: { id: In(ids) } })
+        }
+
         const foundIds = selectResponse.map((response) => {
             return response.id
         })
