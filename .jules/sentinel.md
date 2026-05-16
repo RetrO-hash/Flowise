@@ -1,0 +1,5 @@
+
+## $(date +%Y-%m-%d) - [Sandbox Escape / SSRF via global fetch bypass]
+**Vulnerability:** A sandbox escape/SSRF vulnerability exists in the `@flowiseai/nodevm` execution context (`packages/components/src/utils.ts` in `createCodeExecutionSandbox`). While `axios` and `node-fetch` are mocked with secure wrappers, the native Node.js `fetch` (which is part of the global scope in Node 18+) was not restricted. Malicious users could execute custom JavaScript utilizing the global `fetch` API to bypass the `isDeniedIP`/`secureFetch` protections.
+**Learning:** Native Node globals (like `fetch`, `globalThis`, and `global`) persist in NodeVM contexts if not explicitly blocked. Mocking the required packages alone isn't sufficient for an airtight sandbox; global properties must be actively hidden or mapped.
+**Prevention:** Explicitly assign `undefined` to `fetch`, `globalThis`, and `global` in the sandbox object that is passed into `createCodeExecutionSandbox` and NodeVM to prevent untrusted code from invoking or inspecting host-level APIs that shouldn't be exposed.
