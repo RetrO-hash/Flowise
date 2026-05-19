@@ -1,0 +1,4 @@
+## 2024-05-18 - [SSRF & Sandbox Escape Prevention in NodeVM Execution]
+**Vulnerability:** The `@flowiseai/nodevm` execution sandbox (in `executeJavaScriptCode` and `createCodeExecutionSandbox`) was vulnerable to SSRF and sandbox escapes because native Node.js globals like `fetch`, `global`, and `globalThis` were accessible inside the sandbox environment.
+**Learning:** Even when isolating module resolution and execution through `NodeVM`, native global references must be explicitly nullified, otherwise they bypass the `mock` wrapper configuration designed to enforce secure HTTP logic via `secureFetch` and `secureAxiosRequest`.
+**Prevention:** Always explicitly set `fetch: undefined`, `global: undefined`, and `globalThis: undefined` in the generated sandbox object alongside explicit exclusions in any `Object.entries()` loops that pass parameters into the sandboxed context.
