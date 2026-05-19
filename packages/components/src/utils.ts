@@ -1583,7 +1583,10 @@ export const executeJavaScriptCode = async (
                     key !== 'Symbol' &&
                     key !== 'child_process' &&
                     key !== 'fs' &&
-                    key !== 'process'
+                    key !== 'process' &&
+                    key !== 'global' &&
+                    key !== 'globalThis' &&
+                    key !== 'fetch'
                 ) {
                     variableDeclarations.push(`const ${key} = ${JSON.stringify(value)};`)
                 }
@@ -1776,6 +1779,9 @@ export const createCodeExecutionSandbox = (
         child_process: undefined,
         fs: undefined,
         process: undefined,
+        global: undefined,
+        globalThis: undefined,
+        fetch: undefined,
         ...additionalSandbox
     }
 
