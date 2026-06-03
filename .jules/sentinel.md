@@ -1,0 +1,4 @@
+## 2024-05-31 - [Sandbox Escape RCE]
+**Vulnerability:** Native Node.js globals `fetch`, `global`, and `globalThis` were implicitly available within the `@flowiseai/nodevm` execution sandbox in `executeJavaScriptCode`, allowing potential remote code execution or Server-Side Request Forgery via sandbox escape.
+**Learning:** Even when custom sandbox variables are explicitly provided, JavaScript virtual machines may still expose the host's implicit global objects unless they are explicitly blocked or overwritten. NodeVM options alone do not guarantee full isolation if underlying scopes bleed through.
+**Prevention:** Explicitly assign sensitive globals (like `fetch`, `global`, and `globalThis`) to `undefined` or a safe string directly in the execution sandbox configuration (`createCodeExecutionSandbox`), and ensure they are serialized as `undefined` when constructing local scoped variables for raw function evaluation.
