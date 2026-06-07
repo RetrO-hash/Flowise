@@ -411,24 +411,16 @@ const importAssistants = async (
         await checkUsageLimit('flows', subscriptionId, appServer.usageCacheManager, newAssistants.length)
 
         // step 2 - check whether ids are duplicate in database
-        let ids = '('
-        let count: number = 0
-        const lastCount = newAssistants.length - 1
-        newAssistants.forEach((newAssistant) => {
-            ids += `'${newAssistant.id}'`
-            if (lastCount != count) ids += ','
-            if (lastCount == count) ids += ')'
-            count += 1
-        })
+        const ids = newAssistants.map((a) => a.id).filter((id) => id !== undefined) as string[]
+        let foundIds: string[] = []
 
-        const selectResponse = await repository
-            .createQueryBuilder('assistant')
-            .select('assistant.id')
-            .where(`assistant.id IN ${ids}`)
-            .getMany()
-        const foundIds = selectResponse.map((response) => {
-            return response.id
-        })
+        if (ids.length > 0) {
+            const selectResponse = await repository.find({
+                select: ['id'],
+                where: { id: In(ids) }
+            })
+            foundIds = selectResponse.map((response) => response.id)
+        }
 
         // step 3 - remove ids that are only duplicate
         const prepVariables: Partial<Assistant>[] = newAssistants.map((newAssistant) => {
