@@ -1776,6 +1776,9 @@ export const createCodeExecutionSandbox = (
         child_process: undefined,
         fs: undefined,
         process: undefined,
+        global: undefined,
+        globalThis: undefined,
+        fetch: undefined,
         ...additionalSandbox
     }
 
