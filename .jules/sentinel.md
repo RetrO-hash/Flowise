@@ -1,0 +1,4 @@
+## 2026-06-13 - Fix Sandbox Escape and SSRF in code execution sandbox
+**Vulnerability:** Native Node.js globals `fetch`, `global`, and `globalThis` were accessible within the `@flowiseai/nodevm` sandbox environment created by `createCodeExecutionSandbox`.
+**Learning:** Even when explicitly restricting standard Node.js modules like `fs` and `child_process`, exposing global objects allows attackers to traverse the object prototype or access standard web APIs (like `fetch`) to bypass the intended sandbox restrictions, leading to Server-Side Request Forgery (SSRF) or complete sandbox escape.
+**Prevention:** Always explicitly define and nullify dangerous global objects and functions (e.g., `fetch`, `global`, `globalThis`) when setting up the execution context for untrusted code, even if a dedicated VM library is in use.
