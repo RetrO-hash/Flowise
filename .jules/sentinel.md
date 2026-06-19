@@ -1,0 +1,4 @@
+## 2024-05-18 - [NodeVM Native Globals Sandbox Escape & SSRF]
+**Vulnerability:** Native Node.js globals like `fetch`, `global`, and `globalThis` were not explicitly set to undefined in the `NodeVM` sandbox object (`packages/components/src/utils.ts`).
+**Learning:** `NodeVM` may expose the main runtime's built-in global objects if they aren't masked out in the sandbox configuration. Since the environment runs untrusted JavaScript, leaving these globals accessible could allow malicious scripts to break out of the sandbox (via `global` or `globalThis`) or bypass HTTP interceptors (via native `fetch` rather than the provided secure HTTP wrappers).
+**Prevention:** Always enumerate and explicitly set native Node.js global APIs and variables (e.g., `fetch`, `process`, `global`, `globalThis`) to `undefined` in the sandbox context dictionary before evaluating untrusted code.
