@@ -1,0 +1,14 @@
+--- packages/components/src/utils.ts
++++ packages/components/src/utils.ts
+@@ -1584,7 +1584,10 @@
+                     key !== 'Symbol' &&
+                     key !== 'child_process' &&
+                     key !== 'fs' &&
+-                    key !== 'process'
++                    key !== 'process' &&
++                    key !== 'fetch' &&
++                    key !== 'global' &&
++                    key !== 'globalThis'
+                 ) {
+                     variableDeclarations.push(`const ${key} = ${JSON.stringify(value)};`)
+                 }

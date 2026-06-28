@@ -1,0 +1,11 @@
+--- packages/components/src/utils.ts
++++ packages/components/src/utils.ts
+@@ -1777,6 +1777,9 @@
+         child_process: undefined,
+         fs: undefined,
+         process: undefined,
++        fetch: undefined,
++        global: undefined,
++        globalThis: undefined,
+         ...additionalSandbox
+     }
