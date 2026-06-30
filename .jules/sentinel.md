@@ -1,0 +1,4 @@
+## 2025-02-18 - Fix NodeVM sandbox escape via global objects
+**Vulnerability:** NodeVM sandbox in `executeJavaScriptCode` allowed execution of arbitrary code via sandbox escape by accessing global objects (`global`, `globalThis`, and `fetch`).
+**Learning:** `global`, `globalThis` and `fetch` were implicitly accessible within the `executeJavaScriptCode` sandbox evaluation unless explicitly overwritten with `undefined` in the `createCodeExecutionSandbox` and explicitly filtered from being re-injected in `executeJavaScriptCode`.
+**Prevention:** Always explicitly overwrite Node.js globals like `global`, `globalThis`, and `fetch` with `undefined` when creating isolated sandbox environments for evaluating untrusted user-provided JavaScript code, and ensure they are explicitly filtered when constructing variable declarations for sandbox execution.
