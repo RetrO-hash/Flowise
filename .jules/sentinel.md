@@ -1,0 +1,4 @@
+## 2024-06-25 - Prevent SSRF and Sandbox escapes via native Node globals
+**Vulnerability:** The `@flowiseai/nodevm` execution sandbox (used in `executeJavaScriptCode` via `createCodeExecutionSandbox`) allowed access to native Node.js globals such as `fetch`, `global`, and `globalThis`. Attackers could exploit these to bypass HTTP wrappers (like the secure `axios` wrapper for SSRF protection) and execute unauthorized requests or escape the sandbox.
+**Learning:** Native Node.js globals are not automatically restricted in lightweight sandboxing mechanisms and must be explicitly suppressed to prevent escapes and SSRF vulnerabilities.
+**Prevention:** Explicitly assign `undefined` to sensitive native Node.js globals (`fetch`, `global`, `globalThis`) within the initial sandbox configuration object.

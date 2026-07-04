@@ -1583,7 +1583,10 @@ export const executeJavaScriptCode = async (
                     key !== 'Symbol' &&
                     key !== 'child_process' &&
                     key !== 'fs' &&
-                    key !== 'process'
+                    key !== 'process' &&
+                    key !== 'fetch' &&
+                    key !== 'global' &&
+                    key !== 'globalThis'
                 ) {
                     variableDeclarations.push(`const ${key} = ${JSON.stringify(value)};`)
                 }
@@ -1776,6 +1779,10 @@ export const createCodeExecutionSandbox = (
         child_process: undefined,
         fs: undefined,
         process: undefined,
+        // 🛡️ Sentinel: Prevent SSRF and Sandbox escapes via native Node globals
+        fetch: undefined,
+        global: undefined,
+        globalThis: undefined,
         ...additionalSandbox
     }
 
