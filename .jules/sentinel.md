@@ -1,0 +1,4 @@
+## 2026-07-08 - Prevent Sandbox Escapes in createCodeExecutionSandbox
+**Vulnerability:** The sandbox created in `packages/components/src/utils.ts` using `@flowiseai/nodevm` allowed native Node.js globals like `global`, `globalThis`, and `fetch` to be accessible inside the sandbox environment.
+**Learning:** In standard JavaScript sandbox execution, `global` or `globalThis` objects can be utilized to reference the main application context's constructor or process, providing vectors for Sandbox Escape leading to Remote Code Execution (RCE). `fetch` can also be used for Server-Side Request Forgery (SSRF) or exfiltration if not explicitly disabled or overridden.
+**Prevention:** Always explicitly undefine high-risk global attributes such as `fetch`, `global`, and `globalThis` alongside standard Node APIs like `child_process` or `fs` within sandbox environments.
